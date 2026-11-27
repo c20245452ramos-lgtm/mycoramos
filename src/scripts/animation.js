@@ -165,27 +165,32 @@ if (contactForm instanceof HTMLFormElement) {
         status.removeAttribute("data-state");
 
         try {
-            const response = await fetch("https://formsubmit.co/ajax/c20245452.ramos@csav.edu.ph", {
+            const formData = new FormData(contactForm);
+            const response = await fetch(contactForm.action, {
                 method: "POST",
                 headers: {
                     "Accept": "application/json",
+                    "Content-Type": "application/json",
                 },
-                body: new FormData(contactForm),
+                body: JSON.stringify({
+                    name: formData.get("name"),
+                    email: formData.get("email"),
+                    message: formData.get("message"),
+                }),
             });
 
-            if (!response.ok) {
-                throw new Error("The form could not be sent.");
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "The form could not be sent.");
             }
 
-            status.dataset.state = "success";
-            status.textContent = "Thanks! Your message was sent successfully.";
-            contactForm.reset();
-        } catch {
-            status.dataset.state = "error";
-            status.textContent = "Sorry, the message could not be sent. Please try again.";
+            window.location.assign("/thanks");
+        } catch (error) {
+            window.location.assign("/error");
         } finally {
             submitButton.disabled = false;
-            submitButton.textContent = "Send message";
+            submitButton.textContent = "Submit";
         }
     });
 }
