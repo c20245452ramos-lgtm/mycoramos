@@ -146,3 +146,77 @@ if (contactMessage) {
     });
 }
 
+const contactForm = document.querySelector("[data-contact-form]");
+
+if (contactForm instanceof HTMLFormElement) {
+    const submitButton = contactForm.querySelector("[data-contact-submit]");
+    const status = contactForm.querySelector("[data-contact-status]");
+
+    contactForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (!(submitButton instanceof HTMLButtonElement) || !(status instanceof HTMLElement)) {
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Sending...";
+        status.textContent = "";
+        status.removeAttribute("data-state");
+
+        try {
+            const response = await fetch("https://formsubmit.co/ajax/c20245452.ramos@csav.edu.ph", {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json",
+                },
+                body: new FormData(contactForm),
+            });
+
+            if (!response.ok) {
+                throw new Error("The form could not be sent.");
+            }
+
+            status.dataset.state = "success";
+            status.textContent = "Thanks! Your message was sent successfully.";
+            contactForm.reset();
+        } catch {
+            status.dataset.state = "error";
+            status.textContent = "Sorry, the message could not be sent. Please try again.";
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Send message";
+        }
+    });
+}
+
+const faqSection = document.getElementById("faq");
+
+if (faqSection) {
+    const faqItems = Array.from(faqSection.querySelectorAll("details"));
+    const faqToggle = faqSection.querySelector("[data-faq-toggle]");
+
+    if (faqToggle instanceof HTMLButtonElement) {
+        const updateToggle = () => {
+            const allOpen = faqItems.length > 0 && faqItems.every((item) => item.open);
+
+            faqToggle.textContent = allOpen ? "Collapse all" : "Expand all";
+            faqToggle.setAttribute("aria-label", allOpen ? "Collapse all questions" : "Expand all questions");
+            faqToggle.setAttribute("aria-pressed", String(allOpen));
+        };
+
+        faqToggle.addEventListener("click", () => {
+            const shouldOpen = !faqItems.every((item) => item.open);
+
+            faqItems.forEach((item) => {
+                item.open = shouldOpen;
+            });
+
+            updateToggle();
+        });
+
+        faqItems.forEach((item) => item.addEventListener("toggle", updateToggle));
+        updateToggle();
+    }
+}
+
