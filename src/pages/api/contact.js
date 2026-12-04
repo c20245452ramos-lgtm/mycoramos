@@ -1,4 +1,4 @@
-import { CONTACT_TO_EMAIL, RESEND_API_KEY, RESEND_FROM_EMAIL } from "astro:env/server";
+import { CONTACT_TO_EMAIL, RESEND_API_KEY } from "astro:env/server";
 import { Resend } from "resend";
 
 export const prerender = false;
@@ -78,7 +78,7 @@ export async function POST({ request }) {
 
     try {
         const { error } = await resend.emails.send({
-            from: RESEND_FROM_EMAIL || "Website Contact <onboarding@resend.dev>",
+            from: "Website Contact <onboarding@resend.dev>",
             to: CONTACT_TO_EMAIL,
             replyTo: email,
             subject: `New website contact message from ${name}`,
