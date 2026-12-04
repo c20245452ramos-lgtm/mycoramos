@@ -22,6 +22,16 @@ function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function escapeHtml(value) {
+    return value.replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;",
+    })[character]);
+}
+
 export async function POST({ request }) {
     const contentType = request.headers.get("content-type") ?? "";
     let payload;
@@ -75,6 +85,9 @@ export async function POST({ request }) {
     }
 
     const resend = new Resend(RESEND_API_KEY);
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeMessage = escapeHtml(message).replace(/\r\n|\r|\n/g, "<br>");
 
     try {
         const { error } = await resend.emails.send({
@@ -83,6 +96,41 @@ export async function POST({ request }) {
             replyTo: email,
             subject: `New website contact message from ${name}`,
             text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+            html: `<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:24px;background-color:#1c1917;color:#fff7ed;font-family:Arial,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#1c1917;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:1px solid #55433a;border-radius:20px;background-color:#29231f;">
+                    <tr>
+                        <td style="height:5px;border-radius:20px 20px 0 0;background-color:#fdba74;font-size:0;line-height:5px;">&nbsp;</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:32px;">
+                            <p style="margin:0 0 10px;color:#fdba74;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;">Myco Ramos / Website Contact</p>
+                            <h1 style="margin:0 0 24px;color:#fff7ed;font-size:26px;line-height:1.25;">New contact message</h1>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
+                                <tr>
+                                    <td style="padding:8px 0;color:#fed7aa;font-size:14px;">Name</td>
+                                    <td align="right" style="padding:8px 0;color:#fff7ed;font-size:14px;font-weight:bold;">${safeName}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:8px 0;color:#fed7aa;font-size:14px;">Email</td>
+                                    <td align="right" style="padding:8px 0;font-size:14px;"><a href="mailto:${safeEmail}" style="color:#fdba74;text-decoration:underline;">${safeEmail}</a></td>
+                                </tr>
+                            </table>
+                            <p style="margin:0 0 10px;color:#fed7aa;font-size:14px;font-weight:bold;">Message</p>
+                            <div style="padding:18px;border:1px solid #55433a;border-radius:12px;background-color:#1c1917;color:#fff7ed;font-size:15px;line-height:1.6;word-break:break-word;">${safeMessage}</div>
+                            <p style="margin:24px 0 0;font-size:14px;"><a href="mailto:${safeEmail}" style="color:#fdba74;font-weight:bold;text-decoration:none;">Reply to ${safeName}</a></p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>`,
         });
 
         if (error) {
