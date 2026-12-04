@@ -1,9 +1,60 @@
-<section class="mx-auto max-w-xl px-6 py-24 text-center">
-    <h1 class="text-3xl font-bold">Thank you!</h1>
-    <p class="mt-4 text-ink-muted">
-        Your message was sent. I will get back to you soon.
-    </p>
-    <a href="/" class="btn-primary mt-8 inline-block">
-        Back to home
-    </a>
-</section>
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Footer from "../layouts/Footer.astro";
+---
+
+<BaseLayout>
+    <div class="container confirmation-page">
+        <main>
+            <section class="glass hero confirmation-card" aria-labelledby="thanks-title">
+                <span class="confirmation-mark" aria-hidden="true">&#10003;</span>
+                <p class="eyebrow">Message sent</p>
+                <h1 id="thanks-title">Thank you!</h1>
+                <p>Your message was sent. I will get back to you soon.</p>
+                <a class="btn-primary hero-cta" href="/">Back to home</a>
+            </section>
+        </main>
+        <Footer />
+    </div>
+    <script is:inline>
+        const savedTheme = localStorage.getItem("theme");
+        document.documentElement.dataset.theme = savedTheme === "light" ? "light" : "dark";
+    </script>
+</BaseLayout>
+
+<style>
+    .confirmation-page {
+        display: grid;
+        min-height: calc(100svh - 48px);
+        align-content: center;
+        gap: 24px;
+    }
+
+    .confirmation-card {
+        width: min(100%, 760px);
+        margin-inline: auto;
+    }
+
+    .confirmation-mark {
+        display: grid;
+        width: 64px;
+        aspect-ratio: 1;
+        place-items: center;
+        margin: 0 auto 22px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: var(--panel-raised);
+        color: var(--accent);
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .confirmation-card .eyebrow {
+        margin-bottom: 12px;
+    }
+
+    .confirmation-card > p:not(.eyebrow) {
+        max-width: 44ch;
+        margin-inline: auto;
+    }
+</style>
