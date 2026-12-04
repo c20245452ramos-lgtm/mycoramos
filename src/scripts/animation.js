@@ -179,15 +179,18 @@ if (contactForm instanceof HTMLFormElement) {
                 }),
             });
 
-            const result = await response.json();
+            const result = await response.json().catch(() => null);
 
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || "The form could not be sent.");
+            if (!response.ok || !result?.success) {
+                throw new Error(result?.message || "The form could not be sent. Please try again later.");
             }
 
             window.location.assign("/thanks");
         } catch (error) {
-            window.location.assign("/error");
+            status.textContent = error instanceof Error
+                ? error.message
+                : "The form could not be sent. Please try again later.";
+            status.dataset.state = "error";
         } finally {
             submitButton.disabled = false;
             submitButton.textContent = "Submit";
